@@ -1,0 +1,35 @@
+{
+  "version": "1.0.1",
+  "creators": [
+    {
+      "name": "Pang, Ke-Xin"
+    },
+    {
+      "name": "Gao, Ze-Feng"
+    },
+    {
+      "name": "Gao, Yan"
+    },
+    {
+      "name": "Lu, Zhong-Yi"
+    }
+  ],
+  "access_right": "open",
+  "keywords": [
+    "crystal structures",
+    "lattice dynamics",
+    "phonons",
+    "thermodynamic stability"
+  ],
+  "upload_type": "software",
+  "title": "Crystoria methods",
+  "description": "Software for reading Crystoria crystal structures, computing phonons, reproducing stability statistics and validating benchmark predictions.",
+  "license": "mit",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/KeXin-Pang/Crystoria",
+      "scheme": "url",
+      "relation": "isSupplementTo"
+    }
+  ]
+}

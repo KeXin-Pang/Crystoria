@@ -1,4 +1,4 @@
-"""Portable Crystoria loader and calculation entrypoints (no workspace imports)."""
+"""Load Crystoria records and reproduce their physical calculations."""
 
 from __future__ import annotations
 
@@ -22,12 +22,30 @@ def checksum(path):
 
 def labels(root):
     root = Path(root)
+    if (root / "records").is_dir():
+        return pl.scan_parquet(root / "records/*.parquet").with_columns(
+            pl.col("endpoint_signed_hull_mev_atom").clip(lower_bound=0).alias("endpoint_hull_mev_atom"),
+            pl.col("phonon_class").replace_strict({0: "stable", 1: "borderline", 2: "unstable"}).alias("phonon_class_name"),
+        )
     return pl.scan_parquet(root / "labels/phonons.parquet").join(
         pl.scan_parquet(root / "labels/thermodynamics.parquet"), on="record_id", how="inner"
     )
 
 
-def read_structure(root, record_id, geometry="relaxed"):
+def read_structure(root, record_id, geometry="relaxed", calculated=False):
+    if geometry not in {"source", "relaxed"}:
+        raise ValueError("geometry must be source or relaxed")
+    if (Path(root) / "records").is_dir():
+        fields = {
+            ("source", False): "canonical_structure_json",
+            ("source", True): "calculated_source_structure_json",
+            ("relaxed", False): "endpoint_structure_json",
+            ("relaxed", True): "calculated_endpoint_structure_json",
+        }
+        result = labels(root).filter(pl.col("record_id") == record_id).select(fields[geometry, calculated]).collect()
+        if result.height != 1:
+            raise ValueError(f"Expected one structure for {record_id}, found {result.height}")
+        return json.loads(result.item())
     result = (
         pl.scan_parquet(Path(root) / "structures" / geometry / "*.parquet")
         .filter(pl.col("record_id") == record_id)
@@ -65,6 +83,18 @@ def verify(candidate):
 
 def statistics(data):
     data = Path(data)
+    if (data / "records").is_dir():
+        frame = labels(data)
+        result = frame.select(
+            pl.len().alias("structures"), pl.col("record_id").n_unique().alias("unique_records"),
+            pl.col("primitive_num_sites").sum().alias("atoms"),
+            pl.col("spacegroup_number").n_unique().alias("source_spacegroups"),
+            pl.col("primitive_num_sites").min().alias("minimum_atoms"),
+            pl.col("primitive_num_sites").max().alias("maximum_atoms"),
+            (pl.col("coordinate_transform") == "spatial_inversion").sum().alias("coordinate_inversions"),
+        ).collect().row(0, named=True)
+        result["classes"] = dict(frame.group_by("phonon_class_name").len().collect().rows())
+        return result
     phonons = pl.read_parquet(data / "labels/phonons.parquet")
     source = pl.scan_parquet(data / "structures/source/*.parquet")
     return {
@@ -116,14 +146,14 @@ def endpoint_energetics(data, record_id):
         if checksum(path) != info["sha256"]:
             raise ValueError(f"Reference checksum mismatch: {name}")
         paths[name] = path
-    payload = read_structure(data, record_id, "relaxed")
+    payload = read_structure(data, record_id, "relaxed", calculated=True)
     structure = Structure(
         payload["lattice_matrix_angstrom"],
         payload["atomic_numbers"],
         payload["fractional_coordinates"],
     )
     energy = (
-        pl.scan_parquet(Path(data) / "labels/thermodynamics.parquet")
+        labels(data)
         .filter(pl.col("record_id") == record_id)
         .select("endpoint_total_energy_ev")
         .collect()
@@ -176,8 +206,9 @@ def main():
             p.add_argument("--device", default="cpu")
             p.add_argument("--relax", action="store_true")
             p.add_argument(
-                "--protocol", choices=("archived", "production", "replay"), default="archived"
+                "--protocol", choices=("archived", "production", "replay", "recovery-direct", "recovery-conditioned"), default="archived"
             )
+            p.add_argument("--continuation-segments", type=int, choices=(0, 1, 2), default=2)
     p = sub.add_parser("metrics")
     p.add_argument("predictions", type=Path)
     p = sub.add_parser("invert")
@@ -198,7 +229,7 @@ def main():
             (pl.col("endpoint_hull_mev_atom") <= args.max_hull_mev)
             & (pl.col("minimum_frequency_thz") >= args.min_frequency_thz)
         )
-        if args.ordinary_only:
+        if args.ordinary_only and not (args.data / "records").is_dir():
             frame = frame.filter(pl.col("label_independently_evaluated"))
         frame.select("record_id").sink_parquet(args.output)
         result = {"selection": str(args.output)}
@@ -251,28 +282,52 @@ def main():
             raise ValueError("Checkpoint checksum mismatch")
         protocol_name = args.protocol
         if protocol_name == "archived":
+            metadata = (args.data / "methods/calculation_metadata.parquet"
+                        if (args.data / "records").is_dir() else args.data / "labels/phonons.parquet")
             tag = (
-                pl.read_parquet(args.data / "labels/phonons.parquet")
+                pl.read_parquet(metadata)
                 .filter(pl.col("record_id") == args.record_id)["phonon_protocol_id"]
                 .item()
             )
-            protocol_name = "replay" if tag.endswith("replay-v1") else "production"
+            if tag.startswith("recovery-"):
+                protocol_name = tag
+            else:
+                protocol_name = "replay" if tag.endswith("replay-v1") else "production"
         config_name = "phonon-replay.yaml" if protocol_name == "replay" else "phonon.yaml"
         protocol = yaml.safe_load((folder / "configs" / config_name).read_text())
         calculator = _calculator_factory(
             "equflashv2", {"checkpoint": str(args.checkpoint), "seed": 42}, args.device
         )()
-        atoms = ase_atoms(read_structure(args.data, args.record_id, args.geometry))
+        atoms = ase_atoms(read_structure(args.data, args.record_id,
+                                        "source" if args.relax else args.geometry, calculated=True))
+        recovery = None
+        if protocol_name.startswith("recovery-") and not args.relax:
+            entries = json.loads((args.data / "recovery/verified_records.json").read_text())
+            recovery = next(r for r in entries if r["record_id"] == args.record_id)
+            atoms = ase_atoms(recovery["phonon_input_structure"])
         if args.relax:
-            atoms, residual_force = _relax(atoms, calculator, fmax=0.03, steps=200)
+            from recovery_core import relax_with_continuations
+            atoms, relaxation = relax_with_continuations(atoms, calculator, args.continuation_segments)
+            residual_force = relaxation["final"]["atomic_fmax"]
+            if not relaxation["converged"]:
+                args.output.write_text(json.dumps({"status": "not_converged", "relaxation": relaxation}, indent=2) + "\n")
+                raise ValueError("Relaxation did not converge; no stability class assigned")
         else:
             atoms.calc = calculator
             residual_force = float(np.linalg.norm(atoms.get_forces(), axis=1).max())
-        result = (
-            _evaluate_endpoint(atoms, calculator, protocol)
-            if protocol_name == "replay"
-            else _phonon_from_relaxed(atoms, calculator, protocol)
-        )
+        if protocol_name.startswith("recovery-"):
+            from recovery_core import build_phonon, evaluate
+            prebuilt = None
+            if protocol_name == "recovery-conditioned":
+                prebuilt, atoms, preparation = build_phonon(atoms, protocol)
+                atoms.calc = calculator
+            result = evaluate(atoms, protocol["supercell_matrix"], protocol["displacement_angstrom"],
+                              calculator, args.output.with_suffix(".phonon.npz"), mesh=protocol["mesh"][0],
+                              prebuilt_phonon=prebuilt)
+            result["min_frequency_thz"] = result.pop("minimum_commensurate_thz")
+        else:
+            result = (_evaluate_endpoint(atoms, calculator, protocol) if protocol_name == "replay"
+                      else _phonon_from_relaxed(atoms, calculator, protocol))
         result = {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in result.items()}
         result["calculation_protocol"] = protocol_name
         result["max_residual_force_ev_angstrom"] = residual_force
@@ -280,6 +335,10 @@ def main():
             result["min_frequency_thz"], PhononThresholds()
         )
         result["checkpoint_sha256"] = model["sha256"]
+        result["record_id"] = args.record_id
+        result["geometry_convention"] = "original calculated coordinates"
+        if args.relax:
+            result["relaxation"] = relaxation
         result["total_energy_ev"] = float(atoms.get_potential_energy())
         result["relaxed_structure"] = {
             "atomic_numbers": atoms.numbers.tolist(),

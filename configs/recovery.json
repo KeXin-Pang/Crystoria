@@ -1,0 +1,32 @@
+{
+  "supercell_matrix": [
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      2
+    ]
+  ],
+  "primitive_matrix": "P",
+  "phonopy_symprec": 1e-05,
+  "displacement_angstrom": 0.01,
+  "mesh": 12,
+  "force_threshold_ev_angstrom": 0.03,
+  "initial_steps": 200,
+  "maximum_additional_segments": 2,
+  "additional_steps_per_segment": 200,
+  "stable_threshold_thz": -0.1,
+  "unstable_threshold_thz": -0.5,
+  "source_geometry_tolerance_angstrom": 0.01,
+  "source_angle_tolerance_degrees": 5.0,
+  "model_seed": 42
+}

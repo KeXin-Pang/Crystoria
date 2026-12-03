@@ -1,0 +1,48 @@
+{
+  "source_labels": "Published binary DFT stable/unstable labels, unchanged",
+  "model_seed": 42,
+  "reference_selection_seed": 20261129,
+  "decision_bootstrap_seed": 20261130,
+  "stable_minimum_thz": -0.1,
+  "unstable_below_thz": -0.5,
+  "decision_accuracy_denominator": "Completed Stable or Unstable model decisions",
+  "Borderline": "Undecided; individual predictions retained",
+  "C2": {
+    "geometry": "model-relaxed",
+    "supercell": [
+      2,
+      2,
+      2
+    ],
+    "displacement_angstrom": 0.01,
+    "mesh": [
+      12,
+      12,
+      12
+    ],
+    "gamma_centered": false
+  },
+  "C3": {
+    "geometry": "same model-relaxed geometry as C2",
+    "supercell": [
+      3,
+      3,
+      3
+    ],
+    "displacement_angstrom": 0.01,
+    "mesh": [
+      12,
+      12,
+      12
+    ],
+    "gamma_centered": false
+  },
+  "relaxation": {
+    "atomic_force_target_ev_angstrom": 0.03,
+    "cell_filter_force_target_ev_angstrom": 0.03,
+    "initial_steps": 200
+  },
+  "force_processing": "Remove mean displaced-supercell force; reconstruct and symmetrize force constants",
+  "primary_reference_doi": "10.1038/s41524-025-01650-1",
+  "metal_reference_doi": "10.1016/j.actamat.2025.121312"
+}

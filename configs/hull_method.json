@@ -1,0 +1,25 @@
+{
+  "documentation_revision": "2026-12-03",
+  "dataset_version": "1.0.1",
+  "records": 2518716,
+  "phase_diagram_fallback": {
+    "description": "True when no covering precomputed chemical-subspace diagram was available and SLSQP minimized the decomposition energy over compatible stable phases from the same fixed reference collection. The reference database and phase energies are unchanged.",
+    "precomputed_subdiagram_records": 994884,
+    "slsqp_records": 1523832
+  },
+  "slsqp": {
+    "tolerance": 1e-08,
+    "max_iterations": 1000,
+    "constraints": "Nonnegative phase amounts and target elemental composition"
+  },
+  "archived_environment": {
+    "pymatgen": "2025.10.7",
+    "scipy": "1.16.1",
+    "numpy": "1.26.4"
+  },
+  "figures": {
+    "Fig3": "All 2,518,716 records",
+    "FigS2": "994,884 precomputed-subdiagram evaluations"
+  },
+  "changes_to_scientific_records": false
+}

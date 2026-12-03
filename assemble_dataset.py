@@ -1,57 +1,33 @@
-"""Join public Crystoria tables, or select a legacy internal-format valid view."""
-
+"""Export one row per revised Crystoria record, optionally with geometry."""
 import argparse
 from pathlib import Path
-
 import polars as pl
+from crystoria import labels
 
 
-def public_table(data, geometry="none"):
-    data = Path(data)
-    frame = pl.scan_parquet(data / "labels/phonons.parquet")
-    for relative in (
-        "labels/thermodynamics.parquet",
-        "labels/relaxation.parquet",
-        "provenance/identity.parquet",
-    ):
-        other = pl.scan_parquet(data / relative)
-        extra = [
-            name for name in other.collect_schema().names() if name not in frame.collect_schema()
-        ]
-        frame = frame.join(other.select("record_id", *extra), on="record_id", validate="1:1")
-    for name in (
-        ("source", "relaxed")
-        if geometry == "both"
-        else (("source",) if geometry == "source" else ())
-    ):
-        structures = pl.scan_parquet(data / "structures" / name / "*.parquet").select(
-            "record_id", pl.col("structure_json").alias(f"{name}_structure_json")
-        )
-        frame = frame.join(structures, on="record_id", validate="1:1")
-    return frame
-
-
-def main():
-    p = argparse.ArgumentParser()
-    source = p.add_mutually_exclusive_group(required=True)
-    source.add_argument("--data", type=Path, help="Public 01-data directory")
-    source.add_argument(
-        "--records", nargs="+", help="Legacy internal shards; not required for public-data use"
-    )
-    p.add_argument("--geometry", choices=("none", "source", "both"), default="none")
-    p.add_argument("--output", type=Path, required=True)
-    args = p.parse_args()
-    frame = (
-        public_table(args.data, args.geometry)
-        if args.data
-        else pl.scan_parquet(args.records).filter(pl.col("phonon_label_valid_for_stability"))
-    )
+def assemble(data, output, geometry="none"):
+    frame = labels(data)
+    names = frame.collect_schema().names()
+    structures = {name for name in names if name.endswith("structure_json")}
+    selected = [name for name in names if name not in structures]
+    if geometry in {"source", "both"}:
+        selected += ["canonical_structure_json"]
+    if geometry in {"relaxed", "both"}:
+        selected += ["endpoint_structure_json"]
     count = frame.select(pl.len()).collect().item()
-    if count != 2649640:
-        raise ValueError(f"Population mismatch: {count}")
-    frame.sink_parquet(args.output, compression="zstd")
-    print(count)
+    unique = frame.select(pl.col("record_id").n_unique()).collect().item()
+    if count != unique:
+        raise ValueError("Duplicate record identifiers")
+    if Path(output).exists():
+        raise FileExistsError(output)
+    frame.select(selected).sink_parquet(output, compression="zstd")
+    return count
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--geometry", choices=("none", "source", "relaxed", "both"), default="none")
+    args = parser.parse_args()
+    print(f"Exported {assemble(args.data, args.output, args.geometry)} records")

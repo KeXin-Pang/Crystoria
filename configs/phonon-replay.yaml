@@ -22,4 +22,4 @@ supercell_matrix:
   - 2
 thresholds:
   stable_min_frequency_thz: -0.1
-  unstable_min_frequency_thz: -0.3
+  unstable_min_frequency_thz: -0.5

@@ -1,0 +1,241 @@
+{
+  "version": "1.0.1",
+  "prepared_date": "2026-12-03",
+  "dataset_records": 2518716,
+  "original_code_license": "MIT",
+  "third_party_exceptions": "See THIRD_PARTY_NOTICES.md",
+  "documentation_revision": "2026-12-03",
+  "files": [
+    {
+      "path": ".github/workflows/tests.yml",
+      "bytes": 403,
+      "sha256": "daf7937278883a827c2f24ac2364b8a909236edc8f19675f60000f9b611da050"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 147,
+      "sha256": "81d7f7526f4fb74e191e994a8a747cbde391fddb09a604da43a9fd998fa17245"
+    },
+    {
+      "path": ".zenodo.json",
+      "bytes": 758,
+      "sha256": "ee7eeaa62aa9906cb9982166f0013219b000e039ac8f32e164a464bc4dcbdacd"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 675,
+      "sha256": "d39f8d57073e3af560223d97b23b7a2b0cfb9fc7b3135cedb8a73ecaecfe4a9c"
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 616,
+      "sha256": "b422409899b8608f122d5aa8f88d92efa56914159d0b9ff5a225b0a8ac38fffd"
+    },
+    {
+      "path": "HULL_METHOD.md",
+      "bytes": 2464,
+      "sha256": "73521f44d823ebdfc8db78dc223af5c72ca8fc51fd4feed318043988a2a4c85f"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1107,
+      "sha256": "9adec960a9421ff995bba19dab227662a7f00f329f60bdb422f7de5e29630efc"
+    },
+    {
+      "path": "Methods.md",
+      "bytes": 7363,
+      "sha256": "b23838e99b3e0c87046b277d6a8fcdb995d615ba27fb42db7bdbacd330261d7e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6011,
+      "sha256": "a9a22469e6b0afb50f50b170fe297da36998a2f7de083e3cca7eacd984c09e19"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "bytes": 959,
+      "sha256": "25e08a8087528cfb08bf63fc065f40a7476a6cca39cff94527e0e0dee491c982"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 931,
+      "sha256": "8d1b3ff314adb61d80bea9a943454fb4ef32e4527e53deca4ab6942baa5c4b23"
+    },
+    {
+      "path": "assemble_dataset.py",
+      "bytes": 1384,
+      "sha256": "8772b76355a9d68d5ae130253b99260d90963d367ffe52be5c017b5b6be4b477"
+    },
+    {
+      "path": "benchmark_metrics.py",
+      "bytes": 2311,
+      "sha256": "0c4c4ffc8a33239b9002e191d6580cb871e604da1af98c24a53e2bbc04f34419"
+    },
+    {
+      "path": "configs/archived_compute_environment.json",
+      "bytes": 250,
+      "sha256": "572b770b7dfca809fa31b4ddfe1d8f19b8dc7ac84d10d99f11772651e83b2db9"
+    },
+    {
+      "path": "configs/archived_phonon_environment.json",
+      "bytes": 480,
+      "sha256": "e0402f57fa922a35f911fa4fa389292231b07debc39273884b26f1ccbf3f591c"
+    },
+    {
+      "path": "configs/benchmark_profiles.json",
+      "bytes": 1195,
+      "sha256": "cbe108819b38baea9e2b32bb7e06a13baf66230b302dfbb89558f601b18c3f5e"
+    },
+    {
+      "path": "configs/chirality.json",
+      "bytes": 460,
+      "sha256": "aa8f1b3bc27dd98380a8366bfc7591cc116ef01b51320ba3887e4566febc1128"
+    },
+    {
+      "path": "configs/hull_method.json",
+      "bytes": 891,
+      "sha256": "d890872abcaf9f662a80f1cc2dfa9fb9dc4364d6b37ad68fe1abb0abc2a114e1"
+    },
+    {
+      "path": "configs/identity.json",
+      "bytes": 292,
+      "sha256": "fa94856c0cac27a3e3d45a4772d955025f016a4a29b66c7fc5f3635696a1f29b"
+    },
+    {
+      "path": "configs/model.json",
+      "bytes": 767,
+      "sha256": "51cbdb80a922028843d133ea06c363b24cb1b7b1647f9979e60c85a4951f25ff"
+    },
+    {
+      "path": "configs/phonon-replay.yaml",
+      "bytes": 400,
+      "sha256": "7101d9c61496f9b92473262f88ddc6a90180ce9efa9c88a6e3138159265741cc"
+    },
+    {
+      "path": "configs/phonon.yaml",
+      "bytes": 327,
+      "sha256": "46ccc901d210d0b56f305a53fd74beac1d557c6e4f47f7ae94915984b212e59d"
+    },
+    {
+      "path": "configs/portable_model_import_environment.json",
+      "bytes": 557,
+      "sha256": "84c78569d3daf21b2664b78b6f865393ffdab0f958f4501dca82a32b8557eef0"
+    },
+    {
+      "path": "configs/recovery.json",
+      "bytes": 561,
+      "sha256": "4053c596fae2aa5267f9b89fff20f72f89eb9257dd4d9c8d5e723cd4256f30f9"
+    },
+    {
+      "path": "configs/reference_assets.json",
+      "bytes": 1294,
+      "sha256": "ef335906af3c2ca3ad29c9a970c0c4f596ce8832c46c9ceddff1f9919bc2c762"
+    },
+    {
+      "path": "crystoria.py",
+      "bytes": 15606,
+      "sha256": "7759cbf5c4af3a04e8109aebfbd31dd2c8d16398da574b19e7e6f3f797ea7307"
+    },
+    {
+      "path": "deduplicate.py",
+      "bytes": 2548,
+      "sha256": "c53dc21abddb76c1b562f19ca7d455ea69696585a25b56ea19c99b158cd4e505"
+    },
+    {
+      "path": "normalize_handedness.py",
+      "bytes": 1469,
+      "sha256": "35536ddba90eb160bfa875e1d572939a0fa0cce5d81d014d7418e9533c43b446"
+    },
+    {
+      "path": "production_core.py",
+      "bytes": 47268,
+      "sha256": "29a534f37236150e0093db2db7e6a379ddbd0fa50c60ca8987a93eecb0c5ce85"
+    },
+    {
+      "path": "recovery_core.py",
+      "bytes": 7996,
+      "sha256": "872bfdb777150a4b652ae00da8ea999bb64164024db0fc59e01350d7b9a798b8"
+    },
+    {
+      "path": "reproduce_statistics.py",
+      "bytes": 1674,
+      "sha256": "f0e10079cf0d97343f693d7320bd4f82f7d52c124d94b785f3db966f11876df3"
+    },
+    {
+      "path": "reproduce_symmetry.py",
+      "bytes": 5138,
+      "sha256": "27fef09ca52b7877af80232f2ef7e286d0d20eb94484b439a6fa86ba8e6063c4"
+    },
+    {
+      "path": "requirements-data.txt",
+      "bytes": 180,
+      "sha256": "a7a7f6c56e74d114930f3e007a2c8a52fbdcd17d78179679e73f932b3a7c9bee"
+    },
+    {
+      "path": "requirements-model-observed.txt",
+      "bytes": 386,
+      "sha256": "d524767b2772c938bfa1cfb9d4300249f54d6bf715db9abbb2e0ce1521d57e5c"
+    },
+    {
+      "path": "source_provenance.json",
+      "bytes": 2307,
+      "sha256": "31346db902781888241ab8116203def4e4d8b9b0e7e555c8f844d6bcf3b1907a"
+    },
+    {
+      "path": "symmetry_hand.py",
+      "bytes": 5470,
+      "sha256": "ca8467b5afabf7946f61add548190ef45618bc9aaf8fb72cb3a0dfe8276b80fc"
+    },
+    {
+      "path": "tests/test_publication_benchmarks.py",
+      "bytes": 1285,
+      "sha256": "e8becf3463620d20ca1697920fb2cf1b374d38d345a2b9091835ddf15d8847eb"
+    },
+    {
+      "path": "tests/test_release.py",
+      "bytes": 6945,
+      "sha256": "eb2bb241a38aa61d8841e520fb5eef57cf8ab7e688520517bc74aaf94fed9b04"
+    },
+    {
+      "path": "upstream-notices/EquFlashV2-Figshare-v4.json",
+      "bytes": 4939,
+      "sha256": "fb40fb1c8a63f95c5a1e5995e3ba90f318591d4356bdda0716940a20d328d079"
+    },
+    {
+      "path": "upstream-notices/GGNN-LICENSE.md",
+      "bytes": 3249,
+      "sha256": "483f9f3d389d8e176d7aba372174c35e4e8c632ae7498213ebaca83486711da6"
+    },
+    {
+      "path": "upstream-patches/GGNN-runtime-compatibility.patch",
+      "bytes": 3210,
+      "sha256": "8ef3ca518f78b593ba4b78071f76e0237047d86f7727c226eb26e663d3b5bc62"
+    },
+    {
+      "path": "upstream-patches/README.md",
+      "bytes": 822,
+      "sha256": "41408b0810f98257101fe3dbd240e5f863037c47c5d17a191f0b45ad5b3bee28"
+    },
+    {
+      "path": "upstream-patches/manifest.json",
+      "bytes": 947,
+      "sha256": "91cdba0b02a3445ec2c89577d9ceb8a2ada55f80c7f6f303e1504ab5d6a307e1"
+    },
+    {
+      "path": "verify_benchmarks.py",
+      "bytes": 2094,
+      "sha256": "977ac6da361e378fc6b4d7db6a0664e0fea09473d734cf6981460f893eb4b6b3"
+    },
+    {
+      "path": "verify_dataset.py",
+      "bytes": 4814,
+      "sha256": "f53871b4a09242d56bb4160d500c0b140eec84ee3c0d18ab602c373ade80864b"
+    },
+    {
+      "path": "verify_publication_benchmarks.py",
+      "bytes": 7766,
+      "sha256": "091cb5759c00cd288456f52d112ea089aa3a9fcaf6c0918ccab020f9078fd1a7"
+    }
+  ],
+  "archive_version": "1.0.1"
+}

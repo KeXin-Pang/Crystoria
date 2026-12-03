@@ -1,0 +1,46 @@
+{
+  "version": "1.0.1",
+  "baseline_code_version": "1.0.0",
+  "original_code_archive_sha256": "2bc28b4da957b8122192d1fbc72a7904288e9593ef6f50a0e03adddd52d16d27",
+  "original_force_and_phonon_algorithms_retained": true,
+  "changed_core_outputs": [
+    "Unstable classification boundary -0.3 to -0.5 THz",
+    "mode fraction below the revised Unstable boundary"
+  ],
+  "added_functions": [
+    "continued relaxation",
+    "benchmark verification",
+    "per-record protocol selection",
+    "revised dataset statistics",
+    "single-handed representation"
+  ],
+  "code_sha256": {
+    "assemble_dataset.py": "8772b76355a9d68d5ae130253b99260d90963d367ffe52be5c017b5b6be4b477",
+    "benchmark_metrics.py": "0c4c4ffc8a33239b9002e191d6580cb871e604da1af98c24a53e2bbc04f34419",
+    "crystoria.py": "7759cbf5c4af3a04e8109aebfbd31dd2c8d16398da574b19e7e6f3f797ea7307",
+    "deduplicate.py": "c53dc21abddb76c1b562f19ca7d455ea69696585a25b56ea19c99b158cd4e505",
+    "normalize_handedness.py": "35536ddba90eb160bfa875e1d572939a0fa0cce5d81d014d7418e9533c43b446",
+    "production_core.py": "29a534f37236150e0093db2db7e6a379ddbd0fa50c60ca8987a93eecb0c5ce85",
+    "recovery_core.py": "872bfdb777150a4b652ae00da8ea999bb64164024db0fc59e01350d7b9a798b8",
+    "reproduce_statistics.py": "f0e10079cf0d97343f693d7320bd4f82f7d52c124d94b785f3db966f11876df3",
+    "reproduce_symmetry.py": "27fef09ca52b7877af80232f2ef7e286d0d20eb94484b439a6fa86ba8e6063c4",
+    "symmetry_hand.py": "ca8467b5afabf7946f61add548190ef45618bc9aaf8fb72cb3a0dfe8276b80fc",
+    "tests/test_release.py": "eb2bb241a38aa61d8841e520fb5eef57cf8ab7e688520517bc74aaf94fed9b04",
+    "verify_benchmarks.py": "7953725a9f5039bf86d157590c7c3b92e8524ae11ee1d28abfda3f53d18c5feb",
+    "verify_dataset.py": "f53871b4a09242d56bb4160d500c0b140eec84ee3c0d18ab602c373ade80864b",
+    "tests/test_publication_benchmarks.py": "e8becf3463620d20ca1697920fb2cf1b374d38d345a2b9091835ddf15d8847eb",
+    "verify_publication_benchmarks.py": "091cb5759c00cd288456f52d112ea089aa3a9fcaf6c0918ccab020f9078fd1a7"
+  },
+  "environment": {
+    "numpy": "2.4.6",
+    "polars": "1.42.0",
+    "pyarrow": "24.0.0",
+    "pandas": "2.3.3",
+    "scipy": "1.18.0",
+    "pymatgen": "2026.5.4",
+    "ase": "3.29.0",
+    "spglib": "2.7.0",
+    "phonopy": "4.2.2"
+  },
+  "documentation_revision": "2026-12-03"
+}

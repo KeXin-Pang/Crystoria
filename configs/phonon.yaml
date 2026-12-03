@@ -20,4 +20,4 @@ relax_fmax_ev_angstrom: 0.03
 relax_steps: 200
 thresholds:
   stable_min_frequency_thz: -0.1
-  unstable_min_frequency_thz: -0.3
+  unstable_min_frequency_thz: -0.5

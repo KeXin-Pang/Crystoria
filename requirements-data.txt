@@ -6,5 +6,7 @@ pymatgen==2026.5.4
 spglib==2.7.0
 ase==3.29.0
 phonopy==4.2.2
+phonors==0.2.1
 matplotlib==3.11.0
 PyYAML==6.0.3
+pandas==2.3.3

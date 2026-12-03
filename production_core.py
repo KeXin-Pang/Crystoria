@@ -27,7 +27,7 @@ import spglib
 @dataclass(frozen=True)
 class PhononThresholds:
     stable_min_frequency_thz: float = -0.10
-    unstable_min_frequency_thz: float = -0.30
+    unstable_min_frequency_thz: float = -0.50
 
 
 def classify_phonon_stability(min_frequency_thz: float, thresholds: PhononThresholds) -> str:
@@ -419,7 +419,7 @@ def _phonon_from_relaxed(
     return {
         "min_frequency_thz": float(np.min(frequencies)),
         "imaginary_mode_fraction": float(np.mean(frequencies < 0.0)),
-        "materially_imaginary_mode_fraction": float(np.mean(frequencies < -0.30)),
+        "materially_imaginary_mode_fraction": float(np.mean(frequencies < -0.50)),
         "num_displacements": len(force_sets),
         "supercell_atoms": len(phonon.supercell),
     }
@@ -720,7 +720,7 @@ def _evaluate_endpoint(atoms: Any, calculator: Any, protocol: dict[str, Any]) ->
     return {
         "min_frequency_thz": minimum,
         "imaginary_mode_fraction": float(np.mean(frequencies < 0.0)),
-        "materially_imaginary_mode_fraction": float(np.mean(frequencies < -0.30)),
+        "materially_imaginary_mode_fraction": float(np.mean(frequencies < -0.50)),
         "num_displacements": len(force_sets),
         "supercell_atoms": len(phonon.supercell),
         "mesh_ir_qpoints": len(qpoints),

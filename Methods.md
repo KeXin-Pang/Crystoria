@@ -1,74 +1,49 @@
-# Complete physical methods
+# Physical Methods and Data Conventions
 
- ## Supplementary Methods S1. Crystal Structures and Lattice Dynamics
+## Collection and Selection
 
-### S1.1 Crystal collection and physical domain
+The revised collection contains 2,518,716 ordered three-dimensional crystal structures, 29,505,452 primitive-cell atoms, 89 elements and 208 space-group types. Primitive cells contain 1-48 atoms. The contributing databases are Alexandria, Materials Project, JARVIS, NIMS HeuslerDB and OQMD. Some Alexandria and Materials Project records were obtained through the MatterGen compilations. Original sources and intermediate processing remain separately attributed.
 
-Crystoria contains 2,649,640 ordered, three-dimensional crystal structures, with 31,997,598 atoms in their primitive cells. The selected cells contain 1–48 atoms, have supported atomic species with $Z\leq100$, and have minimum interatomic separations of at least 0.50 Å. Source attribution and the conditions of the original thermodynamic calculations accompany each structure.
+The initial selection requires every retained admissible source hull estimate to be <= 0.100 eV/atom. Minimum and maximum source estimates are retained separately. The maximum controls admission; the source-to-relaxed comparison uses the hull estimate associated with the original structure calculation. Source-specific values and model endpoint hull estimates must not be treated as interchangeable.
 
-The contributing collections are Alexandria, Materials Project, JARVIS, NIMS HeuslerDB, and OQMD. Some Alexandria and Materials Project data are obtained through the collections distributed with MatterGen, including its DFT relaxation and energy processing [@Zeni2025MatterGen]. A crystal appearing in several collections remains associated with its original sources.
+## Structural Identity and Handedness
 
-Energy above the convex hull measures competition with other phases at the same overall composition. The source-energy selection requires every retained admissible estimate to be no greater than 100 meV atom$^{-1}$. The minimum and maximum admissible source estimates are retained separately, and the maximum controls the initial selection. This cutoff is applied to source estimates before relaxation. The source-to-relaxed comparison in Fig. 3 uses the source hull energy associated with each structure's original calculation.
+Primitive-cell standardization uses a positional tolerance of 0.01 angstrom, an angular tolerance of 5 degrees and six-decimal fractional coordinates. Geometric deduplication checks periodic, species-preserving correspondences using proper rotations; source representatives are not chosen by their stability labels. `deduplicate.py` implements this original identity comparison.
 
-### S1.2 Equivalent cells and independent comparisons
+The revision removes all 133,195 generated inversion partners and merges 218 directly verified inversion-related source counterparts. One handed representation is retained for each accepted source crystal. The right-screw space-group type is selected for the 11 enantiomorphic pairs; other source-chiral structures use the deterministic geometric comparison in `symmetry_hand.py`.
 
-Different lattice bases, origins, or atomic orderings can describe the same periodic crystal. Primitive-cell reduction and symmetry analysis use pymatgen and spglib [@Ong2013Pymatgen; @togo2024spglib]. Initial symmetry processing uses a 0.01 Å positional tolerance and a $5^\circ$ angular tolerance, with fractional coordinates rounded to six decimal places.
+For 71,293 records, fractional coordinates of both source and relaxed structures are inverted modulo one while lattice and species order remain unchanged. The original calculated coordinates, calculation identifiers, retained representatives and removed-member links are preserved. Energy and phonon frequency are parity-even quantities and retain their calculation identity. No additional calculation is implied by the coordinate transformation.
 
-Only structures with the same composition are compared. Candidate pairs are selected using reduced lattice lengths, angles, volume, and periodic interatomic distances. The allowed differences are 0.001 for sorted logarithmic lattice lengths and sorted absolute angle cosines, and 0.003 for logarithmic volume. Distance percentiles at 0, 10, 25, 50, 75, 90, and 100% are normalized by $(V/N)^{1/3}$, where $V$ is cell volume and $N$ is atom count; their comparison window is 0.0025.
+## Relaxation and Recovery
 
-Equivalence requires a direct, species-preserving correspondence between periodic atomic positions. Relative lattice and normalized atomic-position tolerances are $10^{-4}$, with a $0.01^\circ$ angle tolerance. The comparison permits proper rotations but not reflection, lattice scaling, additional primitive reduction, or supercell matching. Representative selection does not depend on the phonon class or other property values.
+EquFlashV2-45M-OAM relaxes the lattice and atomic positions with FIRE and a 0.03 eV/angstrom maximum-force target, initially for at most 200 steps. Continued relaxation starts at the last accepted endpoint and adds at most two 200-step segments. Both atomic and cell-filter forces are checked in the continuation procedure. `recovery_core.py` contains the original continuation and recovered-phonon functions.
 
-### S1.3 Relaxed structures and thermodynamic quantities
+Of 2,601 initially unconverged structures, 2,489 subsequently converged and yielded finite phonon results. They are included in the final population. The remaining 112 are listed separately and have no assigned phonon class. The calculation exclusion rate is 112/2,519,046 = 0.0044%, before removal of the 218 verified source counterparts.
 
-Both the cell and atomic positions are relaxed with the same EquFlashV2 interatomic potential, using a maximum-force criterion of 0.03 eV Å$^{-1}$ and at most 200 steps. The model is the 45-million-parameter version compared with density-functional theory (DFT) in Figure S3.
+## Energies
 
-For the relaxed structures, EquFlashV2 single-point energies are corrected consistently with the Materials Project 2020 (MP2020) scheme and compared with a fixed reference phase diagram [@wang2021corrections]. Both signed and nonnegative distances from this reference hull are retained as outputs of the common model calculation. Source and relaxed-structure values remain attached to the atomic arrangements from which they were obtained. Their differences combine relaxation with changes in the interatomic potential, energy corrections, and reference phases. Figure S2 shows how these differences vary with composition, symmetry, and cell size.
+Relaxed-structure total energies are aligned with Materials Project 2020 corrections and compared with the fixed phase diagram identified in `configs/reference_assets.json`. The data contain signed hull distances. A nonnegative hull distance is obtained as max(0, signed distance). When no precomputed chemical-subspace diagram covers a composition, `PatchedPhaseDiagram` minimizes its decomposition energy by SLSQP over compatible stable phases from the same fixed reference collection; `phase_diagram_fallback` records this numerical route. Supplementary Fig. S2 uses the 994,884 precomputed-subdiagram evaluations to keep one numerical route, whereas Fig. 3 retains all 2,518,716 estimates from the same fixed reference. The two reference assets are provided in the data archive, not in the Git repository, and retain their source terms. See `HULL_METHOD.md` for the implementation and reference-file checksums.
 
-### S1.4 Phonon calculations and stability margins
+## Phonons and Classification
 
-The harmonic response is calculated with Phonopy using atomic displacements of 0.01 Å in $2\times2\times2$ supercells [@Togo2015Phonons]. The mean force is removed from each displaced supercell, and the reconstructed force constants are symmetrized. Force changes are evaluated without separately subtracting the forces of the undisplaced supercell.
+The principal calculation uses 2 x 2 x 2 supercells, 0.01 angstrom atomic displacements and a shifted 12 x 12 x 12 wave-vector mesh. The mean force is removed for each displaced supercell, and reconstructed force constants are symmetrized. The minimum sampled frequency is retained without clipping; imaginary frequencies have negative values.
 
-Frequencies are evaluated on a non-$\Gamma$-centred $12\times12\times12$ reciprocal-space mesh. We retain the uncorrected minimum over this mesh as a continuous quantity, with imaginary modes represented by negative values. A negative harmonic mode identifies an atomic displacement along which the calculated energy decreases near the relaxed structure.
+| Class | Minimum frequency (THz) | Code | Records |
+|---|---|---:|---:|
+| Stable | >= -0.1 | 0 | 1,733,459 |
+| Borderline | >= -0.5 and < -0.1 | 1 | 253,238 |
+| Unstable | < -0.5 | 2 | 532,019 |
 
-The reported classes are stable for $\omega_{\min}\geq-0.10$ THz, borderline for $-0.30\leq\omega_{\min}<-0.10$ THz, and unstable for $\omega_{\min}<-0.30$ THz. These margins separate pronounced harmonic instabilities from nearly soft modes.
+`methods/calculation_metadata.parquet` records the actual protocol for every retained record. The original production implementation accounts for 2,513,878 records. A frozen-endpoint phonon replay accounts for 2,349 records. The recovered records comprise 2,312 direct calculations and 177 calculations using the recorded cell-conditioning or mass preparation. These implementation details reproduce existing results; they do not change the common supercell, displacement or mesh settings. Recovered phonon input geometries and any preparation details are in `recovery/verified_records.json`.
 
-All structures included in the dataset have finite phonon results and converged parent relaxations.
+The 177 prepared cases use the existing bounded lattice-rounding route and recorded Phonopy masses, with the explicitly recorded Pu isotope-mass fallback where necessary. Calculations on an inverted display geometry need not reproduce a finite-mesh minimum exactly; the calculation command therefore uses the original calculated geometry.
 
-### S1.5 Inversion partners and chirality
+## Validation
 
-Spatial inversion generates the missing handed partner through $\mathbf{x}\mapsto-\mathbf{x}\pmod 1$, with the lattice and species order retained. Existing partners are connected rather than added again. The chirality assessment uses consistent source-cell symmetry assignments within the 65 Sohncke space-group types.
+The published DFT binary labels remain unchanged. The original fixed-DFT-geometry comparison and the revised Stable/Unstable decision evaluation are stored separately. In the latter, Borderline predictions remain undecided and are excluded from accuracy and balanced accuracy; the individual predictions retain enough information to reconstruct every denominator. Balanced accuracy is the mean of the two class recalls among the decided structures. A failed calculation is not a stable prediction.
 
-The dataset contains 133,195 explicitly generated inversion partners. They inherit the parent energy and phonon results as parity-even scalar quantities, which are unchanged by spatial inversion. Handedness-dependent quantities, such as optical-rotation sign or topological charge, are not inherited. Chirality counts refer to the source-cell symmetry, while phonon properties refer to the relaxed arrangements. Independently calculated inversion pairs provide a separate consistency test in Supplementary Methods S2.2 and Figure S1.
+The full-workflow benchmark includes 512 metals, half magnetic and half nonmagnetic, and 256 nonmetals selected from the 9,958-reference set. Both populations contain equal DFT-stable and DFT-unstable counts. The nonmetals were selected by crystal system, working-cell atom count and number of elements before model evaluation (seed 20261202). Both models relax the cell and atomic positions to 0.03 eV/angstrom with an initial 200-step limit. The 2 x 2 x 2 and 3 x 3 x 3 comparisons then use the same model-relaxed geometries, 0.01 angstrom displacements and shifted 12 x 12 x 12 sampling.
 
-## Supplementary Methods S2. Reliability and Physical Interpretation
+Frequency errors compare model and DFT minima at matching reference wavevectors. Both nonmetal comparisons, on fixed DFT geometries and model-relaxed geometries, use all reported minima. Metallic frequency errors use negative DFT minima; stable minima reported only as zero remain in the classification benchmark but not in the frequency-error calculation. Classification of model-relaxed structures uses the shifted mesh and the unchanged published DFT labels.
 
-### S2.1 Crystal symmetry before and after relaxation
-
-Space-group types are determined independently from the source and relaxed atomic coordinates using spglib, with a common positional tolerance of 0.01 Å and an angular tolerance of $5^\circ$. All 2,649,640 structures enter this comparison, including generated inversion partners.
-
-The space-group type is unchanged for 2,624,127 structures (99.04%) and changes for 25,513 (0.96%). Agreement ranges from 95.82% for triclinic source structures to 99.95% for cubic source structures. Figure S4 gives the complete correspondence over space groups 1–230 and the population and agreement within each crystal system. Among structures retaining their space-group type, 710,222 (27.07%) are dynamically unstable. Symmetry retention and harmonic stability therefore describe different aspects of the relaxed lattice.
-
-### S2.2 Inversion symmetry
-
-Crystal energies and harmonic phonon frequencies are unchanged by spatial inversion. Among 209 independently calculated inversion pairs, 208 have the same phonon class. The largest minimum-frequency difference is 0.05444 THz. Figure S1 shows the corresponding symmetry populations and independent pair comparisons.
-
-### S2.3 Comparison with DFT phonons
-
-The external reference comprises 9,958 nonmagnetic semiconductors with DFT phonon calculations using the Perdew–Burke–Ernzerhof (PBE) approximation: 8,189 stable and 1,769 unstable [@Loew2025Phonons]. EquFlashV2 and MatterSim forces are evaluated on identical 0.01 Å displacements of the fixed DFT structures. The original supercell matrices and commensurate reciprocal-space points are retained. Mean-force removal and force-constant reconstruction are common to both models, and no model relaxation is applied.
-
-The reference uses a numerical tolerance of $-35$ K for acoustic modes at $\Gamma$. This reference convention differs from the frequency margins and fixed reciprocal-space mesh used for Crystoria.
-
-EquFlashV2 gives 95.11% accuracy and 91.22% balanced accuracy on the full reference set. Balanced accuracy is the mean recall of the stable and unstable classes, avoiding dominance by the more numerous stable structures. Stable recall is 97.25%, unstable recall is 85.19%, and stable precision is 96.81%.
-
-The 95% confidence interval for balanced accuracy is 90.36–92.06%, obtained by resampling groups of identical crystal geometries. Differences between the two potentials are assessed with a paired exact McNemar test. Figure S3 also includes a balanced set of 2,688 structures with agreeing PBE and PBEsol classifications, and reports the model differences and their uncertainty. Overlap with the training data of either potential remains undetermined.
-
-## Supplementary Methods S3. Physical Quantities and Use of the Data
-
-### S3.1 Structural and energetic information
-
-Each structure is described by its lattice vectors, atomic species, and fractional coordinates, together with composition, primitive-cell atom count, and source symmetry. The machine-readable tables use Parquet, with atomic structures represented in JavaScript Object Notation (JSON).
-
-Thermodynamic information distinguishes source hull energies from the estimate for the relaxed structure. Dynamical quantities comprise the sampled minimum frequency and its stability class. Energies are reported per atom and frequencies in THz, with source and calculation conditions accompanying the values.
-
-The chemical, symmetry-resolved, and energy-conditioned proportions in the main text use the complete 2,649,640-structure population. Chemical and symmetry-resolved populations use the source compositions and space groups shown in Figure 2; energy windows use hull estimates for the relaxed structures. Generated inversion partners remain included in these population statistics.
-
+For EquFlashV2, the 512 metals and 256 nonmetals are also checked on complete Gamma-centred 12 x 12 x 12 meshes using the same relaxed geometries and force constants. Shifted 24 x 24 x 24 sampling and adding Gamma to the shifted 12 x 12 x 12 mesh are separate checks. The dated benchmark supplement provides the individual results, complete Gamma-centred spectra and reproduction instructions.

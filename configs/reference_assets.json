@@ -1,6 +1,6 @@
 {
   "elemental_references": {
-    "access": "Included in the accompanying dataset under 01-data/references; not bundled in the code-only archive.",
+    "access": "Included in the version 1.0.1 dataset archive; not in the Git repository.",
     "filename": "2023-02-07-mp-elemental-reference-entries.json.gz",
     "license_scope": "Matbench Discovery metadata is CC-BY-4.0; Materials Project data terms apply.",
     "relative_to_data": "references/2023-02-07-mp-elemental-reference-entries.json.gz",
@@ -10,7 +10,7 @@
     "upstream": "https://github.com/janosh/matbench-discovery"
   },
   "phase_diagram": {
-    "access": "Included in the accompanying dataset under 01-data/references; not bundled in the code-only archive.",
+    "access": "Included in the version 1.0.1 dataset archive; not in the Git repository.",
     "filename": "2023-02-07-ppd-mp.pkl.gz",
     "license_scope": "Matbench Discovery metadata is CC-BY-4.0; Materials Project data terms apply.",
     "relative_to_data": "references/2023-02-07-ppd-mp.pkl.gz",
